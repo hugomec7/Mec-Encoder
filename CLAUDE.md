@@ -56,9 +56,19 @@ responda em português, direto, sem jargão.
 - Linha de comando: `mec-encoder.exe "arquivo" "pasta"` coloca os caminhos na fila sem converter. Com o app já aberto,
   os caminhos vão para a janela aberta (plugin single-instance).
 
-## Extensão do navegador (por enquanto só Firefox)
+## Extensão do navegador (Firefox, Chrome e Edge)
 
-- `browser/firefox/`: extensão MV3 (id `mec-encoder@hugomec`). Textos em `_locales/` (10 idiomas).
+- Código comum em `browser/src/` (vale para todos; `globalThis.browser ??= chrome` no topo de cada script e mensagens
+  respondidas com `sendResponse` + `return true`). Manifests: `browser/manifest.firefox.json` e
+  `browser/manifest.chromium.json` (Chrome e Edge: `service_worker`, campo `key` = ID fixo). Mesma `version` nos dois.
+- `python browser/build.py` monta `browser/dist/firefox` e `browser/dist/chromium` (pastas para carregar no navegador,
+  fora do git) e os zips das lojas em `D:\hugo\Projetos\Apps\MecEncoder\Extensoes` (o zip do Chrome sai sem `key`).
+- ID no Chrome/Edge: `CHROMIUM_EXT_IDS` em `main.rs` (`allowed_origins` do `chromium.json`). Hoje só o ID de teste
+  (chave em `Apps\MecEncoder\Extensoes\chromium-key.pem`, **nunca no git**). Depois do 1º envio à Chrome Web Store:
+  painel › Package › View public key → pôr no `key` do manifest e trocar o ID em `CHROMIUM_EXT_IDS`. O Edge dá outro ID
+  (fim do endereço da extensão na loja do Edge): acrescentar na lista. Lojas: Chrome "Unlisted", Edge "Hidden".
+- O app grava as chaves `HKCU\Software\{Mozilla,Google\Chrome,Microsoft\Edge,Chromium}\NativeMessagingHosts\com.hugomec.mecencoder`.
+- Extensão (id Firefox `mec-encoder@hugomec`). Textos em `_locales/` (10 idiomas).
   - Clique no ícone: menu (`popup.*`) com o link que vai (copiado ainda não enviado, ou a página de vídeo) e
     Baixar rápido / Só o áudio / GIF / Escolher qualidade (abre o app na janela de qualidade).
   - Aba Avançado: chave "Botão em cima dos vídeos" (`content/float.js`), desligada por padrão; ao ligar pede
