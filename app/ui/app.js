@@ -4403,7 +4403,8 @@
      (o app lê a lista de extensões do próprio Firefox). */
   const FX = { installed: false, connected: false };
   // ícone do Firefox (desenho simplificado: globo roxo com a raposa laranja)
-  const FX_ICON = '<svg class="fx-logo" viewBox="0 0 24 24"><defs><linearGradient id="fxg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd567"/><stop offset=".45" stop-color="#ff7139"/><stop offset="1" stop-color="#e31587"/></linearGradient></defs><circle cx="12" cy="12.4" r="8.6" fill="#7542e5"/><path fill="url(#fxg)" d="M20.9 8.6c-.5-1.2-1.4-2.4-2.1-2.8.6 1.1.9 2.3 1 3.4-1-2.6-2.8-3.6-4.2-5.9l-.2-.4v-.2c-2 1.2-2.7 3.3-2.8 4.4-.8.1-1.6.3-2.3.7l-.2.2.2-.1c.7-.3 1.5-.5 2.3-.6 3.4-.3 5.9 2.2 5.9 2.2s-1.3-1-3.7-1c2.4 1.4 3.2 5.5 1.3 7.8-1.5 1.8-4.1 2.3-6.2 1.3-2.4-1.2-3.3-3.9-2.6-6 .4-1.1 1.2-1.9 2-2.4-1.5 0-2.6.7-3.4 1.6-.1-.6-.1-1.3.1-1.9-.6.3-1.1.8-1.6 1.3-.4-.5-.4-2.1-.3-2.4l-.1.1C2.8 8 2.3 9.4 2.3 10.4v.1A9.8 9.8 0 0 0 12 21.8 9.8 9.8 0 0 0 21.6 13.7c.3-1.8.1-3.6-.7-5.1z"/></svg>';
+  // sem degradê com id: o mesmo ícone aparece em vários lugares e um id repetido (num lugar escondido) apaga a raposa
+  const FX_ICON = '<svg class="fx-logo" viewBox="0 0 24 24"><circle cx="12" cy="12.4" r="8.6" fill="#7542e5"/><path fill="#ff7139" d="M20.9 8.6c-.5-1.2-1.4-2.4-2.1-2.8.6 1.1.9 2.3 1 3.4-1-2.6-2.8-3.6-4.2-5.9l-.2-.4v-.2c-2 1.2-2.7 3.3-2.8 4.4-.8.1-1.6.3-2.3.7l-.2.2.2-.1c.7-.3 1.5-.5 2.3-.6 3.4-.3 5.9 2.2 5.9 2.2s-1.3-1-3.7-1c2.4 1.4 3.2 5.5 1.3 7.8-1.5 1.8-4.1 2.3-6.2 1.3-2.4-1.2-3.3-3.9-2.6-6 .4-1.1 1.2-1.9 2-2.4-1.5 0-2.6.7-3.4 1.6-.1-.6-.1-1.3.1-1.9-.6.3-1.1.8-1.6 1.3-.4-.5-.4-2.1-.3-2.4l-.1.1C2.8 8 2.3 9.4 2.3 10.4v.1A9.8 9.8 0 0 0 12 21.8 9.8 9.8 0 0 0 21.6 13.7c.3-1.8.1-3.6-.7-5.1z"/></svg>';
   async function fxRefresh() {
     const before = `${FX.installed}${FX.connected}`;
     if (REAL) { try { Object.assign(FX, await inv('firefox_info')); } catch {} }
