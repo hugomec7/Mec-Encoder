@@ -1115,9 +1115,35 @@ async fn firefox_install() -> Result<(), String> {
 /// Edge:    https://learn.microsoft.com/en-us/microsoft-edge/extensions/developer-guide/native-messaging
 const BROWSER_HOST: &str = "com.hugomec.mecencoder";
 const FIREFOX_EXT_ID: &str = "mec-encoder@hugomec";
-/// IDs da extensão no Chrome e no Edge. O primeiro é fixo (campo "key" do manifest; o mesmo na Chrome Web Store).
-/// A loja do Edge dá um ID próprio: ele entra nesta lista quando a extensão for aceita lá.
+/// ID fixo da extensão no Chrome/Edge carregada sem compactação (campo "key" do manifest).
+/// Os IDs dados pelas lojas (Edge Add-ons) o app descobre sozinho: chromium_store_ids().
 const CHROMIUM_EXT_IDS: &[&str] = &["hkgjmkcabdbihmggfambgeacdhaemkpk"];
+
+/// IDs da extensão do Mec Encoder instalada pela loja no Edge, Chrome ou Brave: procura em
+/// <User Data>\<perfil>\Extensions\<ID>\<versão>\manifest.json a que aponta para o GitHub do Mec Encoder
+/// e pede native messaging. Assim o app conhece o ID da loja sem precisar de versão nova.
+fn chromium_store_ids() -> Vec<String> {
+    let Some(local) = std::env::var_os("LOCALAPPDATA").map(PathBuf::from) else { return Vec::new() };
+    let roots = [r"Microsoft\Edge\User Data", r"Google\Chrome\User Data", r"BraveSoftware\Brave-Browser\User Data"];
+    let mut ids: Vec<String> = Vec::new();
+    for root in roots {
+        let rd = |p: PathBuf| std::fs::read_dir(p).into_iter().flatten().flatten();
+        for profile in rd(local.join(root)) {
+            for ext in rd(profile.path().join("Extensions")) {
+                let id = ext.file_name().to_string_lossy().to_string();
+                if id.len() != 32 || !id.bytes().all(|b| (b'a'..=b'p').contains(&b)) || ids.contains(&id) { continue; }
+                let ours = rd(ext.path()).any(|ver| {
+                    std::fs::read_to_string(ver.path().join("manifest.json")).ok()
+                        .and_then(|t| serde_json::from_str::<Value>(t.trim_start_matches('\u{feff}')).ok())
+                        .map_or(false, |m| m["homepage_url"].as_str().map_or(false, |u| u.contains("github.com/hugomec7/Mec-Encoder"))
+                            && m["permissions"].as_array().map_or(false, |a| a.iter().any(|x| x == "nativeMessaging")))
+                });
+                if ours { ids.push(id); }
+            }
+        }
+    }
+    ids
+}
 fn register_browser(app: &AppHandle) {
     let dir = store::dir(app).join("browser");
     let _ = std::fs::create_dir_all(&dir);
@@ -1131,7 +1157,9 @@ fn register_browser(app: &AppHandle) {
         m[extra.0] = extra.1;
         m
     };
-    let origins: Vec<String> = CHROMIUM_EXT_IDS.iter().map(|id| format!("chrome-extension://{id}/")).collect();
+    let mut ids: Vec<String> = CHROMIUM_EXT_IDS.iter().map(|s| s.to_string()).collect();
+    for id in chromium_store_ids() { if !ids.contains(&id) { ids.push(id); } }
+    let origins: Vec<String> = ids.iter().map(|id| format!("chrome-extension://{id}/")).collect();
     let hosts = [
         ("firefox.json", base(("allowed_extensions", json!([FIREFOX_EXT_ID]))), vec![r"Software\Mozilla"]),
         // Edge lê a dele primeiro; Brave, Opera e Vivaldi costumam ler a do Chrome
@@ -1249,6 +1277,16 @@ fn main() {
                 ext_ready: AtomicBool::new(false),
             });
             register_browser(&handle);
+            // extensão instalada pela loja do Edge/Chrome com o app aberto: o ID novo entra sozinho (confere a cada 30 s)
+            let h5 = handle.clone();
+            std::thread::spawn(move || {
+                let mut last = chromium_store_ids();
+                loop {
+                    std::thread::sleep(Duration::from_secs(30));
+                    let now = chromium_store_ids();
+                    if now != last { register_browser(&h5); last = now; }
+                }
+            });
             downloader::clean_work(&handle);
             clean_partial(&handle);
             // prévias que ficaram pela metade
@@ -1320,4 +1358,26 @@ fn main() {
                 }
             }
         });
+}
+
+#[cfg(test)]
+mod browser_tests {
+    use super::chromium_store_ids;
+
+    #[test]
+    fn acha_o_id_da_loja() {
+        let root = std::env::temp_dir().join("mec-store-test");
+        let _ = std::fs::remove_dir_all(&root);
+        let ext = |id: &str, manifest: &str| {
+            let d = root.join(r"Microsoft\Edge\User Data\Default\Extensions").join(id).join("1.4.0_0");
+            std::fs::create_dir_all(&d).unwrap();
+            std::fs::write(d.join("manifest.json"), manifest).unwrap();
+        };
+        ext("abcdefghijklmnopabcdefghijklmnop", r#"{"homepage_url":"https://github.com/hugomec7/Mec-Encoder","permissions":["nativeMessaging"]}"#);
+        ext("pppppppppppppppppppppppppppppppp", r#"{"homepage_url":"https://example.com","permissions":["nativeMessaging"]}"#);
+        ext("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", r#"{"homepage_url":"https://github.com/hugomec7/Mec-Encoder","permissions":["storage"]}"#);
+        std::env::set_var("LOCALAPPDATA", &root);
+        assert_eq!(chromium_store_ids(), vec!["abcdefghijklmnopabcdefghijklmnop".to_string()]);
+        let _ = std::fs::remove_dir_all(&root);
+    }
 }

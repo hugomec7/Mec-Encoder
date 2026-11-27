@@ -5,10 +5,10 @@
 - browser/src/            código comum (popup, background, botão em cima dos vídeos, textos, ícones)
 - browser/manifest.*.json o manifest de cada um (firefox, chromium = Chrome e Edge)
 - browser/dist/<nome>/     pasta pronta para carregar no navegador (Firefox: about:debugging; Chrome/Edge: Carregar sem compactação)
-- Apps/MecEncoder/Extensoes/MecEncoder-<Firefox|Chrome>-X.Y.Z.zip  o zip para enviar à loja
+- Apps/MecEncoder/Extensoes/MecEncoder-<Firefox|Edge>-X.Y.Z.zip  o zip para enviar à loja
 
-O zip do Chrome/Edge sai SEM o campo "key" (a Chrome Web Store recusa); a pasta dist/chromium fica com ele, para o
-ID local ser o mesmo da loja. Os dois manifests precisam ter a mesma versão.
+O zip do Edge sai SEM o campo "key" (a loja dá o próprio ID); a pasta dist/chromium fica com ele, para quem carrega
+sem compactação (Chrome) ter sempre o mesmo ID. Os dois manifests precisam ter a mesma versão.
 """
 import json, pathlib, shutil, sys, zipfile
 
@@ -16,7 +16,7 @@ here = pathlib.Path(__file__).resolve().parent
 src = here / 'src'
 dist = here / 'dist'
 out = pathlib.Path(r'D:\hugo\Projetos\Apps\MecEncoder\Extensoes')
-TARGETS = {'firefox': 'Firefox', 'chromium': 'Chrome'}
+TARGETS = {'firefox': 'Firefox', 'chromium': 'Edge'}   # o mesmo pacote serve para Chrome/Edge; vai para a loja do Edge
 
 manifests = {t: json.loads((here / f'manifest.{t}.json').read_text(encoding='utf-8')) for t in TARGETS}
 versions = {m['version'] for m in manifests.values()}
