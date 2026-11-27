@@ -33,10 +33,10 @@
     "message": "Mec Encoder verbinden"
   },
   "help1": {
-    "message": "Mec Encoder 0.3.13 oder neuer muss auf diesem Computer installiert sein."
+    "message": "Die neueste Version von Mec Encoder muss auf diesem Computer installiert sein."
   },
   "help2": {
-    "message": "Öffne die App einmal: Sie verbindet sich selbst mit Firefox."
+    "message": "Öffne die App einmal: Sie verbindet sich selbst mit dem Browser."
   },
   "help3": {
     "message": "Klicke dann erneut auf den Mec-Encoder-Button."

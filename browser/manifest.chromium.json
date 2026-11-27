@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_extName__",
+  "description": "__MSG_extDesc__",
+  "version": "1.4.0",
+  "default_locale": "en",
+  "homepage_url": "https://github.com/hugomec7/Mec-Encoder",
+  "minimum_chrome_version": "120",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAx5fTWID6TnkMo/b0hFrUyjU/8yrmnTSxH8ovHF1MpzPyEN+r/JJbJZDrjtvGcQtUXC8Zb+7juzQW0HA2EjyZ2u8jegwKV/anPyJR+f12MSKVRjHZKNH4I7Wx9BX9M6ZtTjpzqpSxYllFuNFozUY2XLmU+3HGOtQLnd6wcRTvKiX2S2q4FI7FWeNg0uYkk55d04X/6sk8FHBpO81GjQOAb6WvRyTULTXj+epmV6tvAhnCYR1iD/m06WYs/0AF0OwJG07onq8o1f7gzqdNHbWWyF7J+eE+XTWNnlIjsL2vtRA4/joNQKSsbGDqHv+fBFZtokz4wElAY8+NI3ZzG2UztwIDAQAB",
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "action": {
+    "default_title": "__MSG_actionTitle__",
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png" }
+  },
+  "background": { "service_worker": "background.js" },
+  "permissions": ["nativeMessaging", "contextMenus", "activeTab", "scripting", "storage"],
+  "optional_host_permissions": ["<all_urls>"]
+}

@@ -1,8 +1,10 @@
-/* Mec Encoder para Firefox: o meio de campo entre o navegador e o app.
+/* Mec Encoder para Firefox, Chrome e Edge: o meio de campo entre o navegador e o app.
    - Clique no ícone: abre o menu (popup.html), que pergunta aqui qual link seria usado ("peek") e manda baixar ("send").
    - Botão em cima dos vídeos (content/float.js, opcional): manda o link da página ou do post do X ("send").
    - Botão direito num link, vídeo ou página: Mec Encoder › Baixar vídeo / só o áudio / GIF.
    Quem decide o link e abre o app é o mec-link.exe (native messaging, host "com.hugomec.mecencoder"). */
+// Chrome e Edge: a API se chama chrome.* (o Firefox tem as duas)
+if (typeof globalThis.browser === 'undefined') globalThis.browser = chrome;
 const HOST = 'com.hugomec.mecencoder';
 const t = (k) => browser.i18n.getMessage(k);
 const CTX = ['link', 'video', 'audio', 'page'];
@@ -68,8 +70,14 @@ browser.permissions.onAdded.addListener(async (p) => {
   if ((p.origins || []).includes('<all_urls>')) { await browser.storage.local.set({ float: true }); floatSync(); }
 });
 
-// menu do ícone e botão do X
-browser.runtime.onMessage.addListener((m, sender) => {
+// menu do ícone e botão em cima dos vídeos. Resposta por sendResponse (o jeito que funciona igual no Firefox e no Chrome).
+browser.runtime.onMessage.addListener((m, sender, sendResponse) => {
+  const p = onMsg(m, sender);
+  if (p === undefined) return false;
+  Promise.resolve(p).then((r) => sendResponse(r), () => sendResponse(null));
+  return true;
+});
+function onMsg(m, sender) {
   if (!m) return;
   const tabId = sender.tab ? sender.tab.id : m.tabId;
   if (m.type === 'float-get') return floatState();
@@ -83,7 +91,7 @@ browser.runtime.onMessage.addListener((m, sender) => {
   if (m.type === 'peek') return native({ action: 'peek', page: m.page || '' });
   if (m.type === 'send') return send({ link: isWeb(m.link) ? m.link : '', page: m.page || '', kind: m.kind || 'video', clip: !!m.clip }, tabId);
   if (m.type === 'help') return browser.tabs.create({ url: browser.runtime.getURL('help.html') });
-});
+}
 
 browser.contextMenus.onClicked.addListener((info, tab) => {
   const id = String(info.menuItemId);
@@ -105,6 +113,6 @@ function badge(tabId, text, color, title) {
   clearTimeout(timers[tabId]);
   timers[tabId] = setTimeout(() => {
     browser.action.setBadgeText(Object.assign({ text: '' }, o));
-    browser.action.setTitle(Object.assign({ title: null }, o));
+    browser.action.setTitle(Object.assign({ title: t('actionTitle') }, o));
   }, text === '✓' ? 2500 : 6000);
 }

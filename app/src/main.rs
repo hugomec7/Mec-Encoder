@@ -1108,11 +1108,16 @@ async fn firefox_install() -> Result<(), String> {
     std::process::Command::new(exe).arg(url).spawn().map(|_| ()).map_err(|e| e.to_string())
 }
 
-/// Extensão do Firefox: grava o manifesto do mec-link.exe e a chave do registro (HKCU) que diz ao Firefox onde ele está.
-/// Toda vez que o app abre (vale para MSI e portátil; se a pasta mudar, corrige sozinho).
-/// Docs: https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Native_manifests
+/// Extensão do navegador: grava o manifesto do mec-link.exe e as chaves do registro (HKCU) que dizem a cada navegador
+/// onde ele está. Toda vez que o app abre (vale para MSI e portátil; se a pasta mudar, corrige sozinho).
+/// Firefox: https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Native_manifests
+/// Chrome:  https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging
+/// Edge:    https://learn.microsoft.com/en-us/microsoft-edge/extensions/developer-guide/native-messaging
 const BROWSER_HOST: &str = "com.hugomec.mecencoder";
 const FIREFOX_EXT_ID: &str = "mec-encoder@hugomec";
+/// IDs da extensão no Chrome e no Edge. O primeiro é fixo (campo "key" do manifest; o mesmo na Chrome Web Store).
+/// A loja do Edge dá um ID próprio: ele entra nesta lista quando a extensão for aceita lá.
+const CHROMIUM_EXT_IDS: &[&str] = &["hkgjmkcabdbihmggfambgeacdhaemkpk"];
 fn register_browser(app: &AppHandle) {
     let dir = store::dir(app).join("browser");
     let _ = std::fs::create_dir_all(&dir);
@@ -1121,29 +1126,35 @@ fn register_browser(app: &AppHandle) {
         log(app, "browser | mec-link.exe not found");
         return;
     };
-    let manifest = json!({
-        "name": BROWSER_HOST,
-        "description": "Mec Encoder",
-        "path": link.to_string_lossy(),
-        "type": "stdio",
-        "allowed_extensions": [FIREFOX_EXT_ID],
-    });
-    let file = dir.join("firefox.json");
-    let text = serde_json::to_string_pretty(&manifest).unwrap_or_default();
-    if std::fs::read_to_string(&file).ok().as_deref() != Some(text.as_str()) { let _ = std::fs::write(&file, &text); }
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        const NO_WINDOW: u32 = 0x0800_0000;
-        let key = format!(r"HKCU\Software\Mozilla\NativeMessagingHosts\{BROWSER_HOST}");
-        let val = file.to_string_lossy().to_string();
-        let now = std::process::Command::new("reg").args(["query", &key, "/ve"]).creation_flags(NO_WINDOW).output();
-        let same = now.map_or(false, |o| String::from_utf8_lossy(&o.stdout).contains(&val));
-        if !same {
+    let base = |extra: (&str, Value)| {
+        let mut m = json!({ "name": BROWSER_HOST, "description": "Mec Encoder", "path": link.to_string_lossy(), "type": "stdio" });
+        m[extra.0] = extra.1;
+        m
+    };
+    let origins: Vec<String> = CHROMIUM_EXT_IDS.iter().map(|id| format!("chrome-extension://{id}/")).collect();
+    let hosts = [
+        ("firefox.json", base(("allowed_extensions", json!([FIREFOX_EXT_ID]))), vec![r"Software\Mozilla"]),
+        // Edge lê a dele primeiro; Brave, Opera e Vivaldi costumam ler a do Chrome
+        ("chromium.json", base(("allowed_origins", json!(origins))), vec![r"Software\Google\Chrome", r"Software\Microsoft\Edge", r"Software\Chromium"]),
+    ];
+    for (name, manifest, keys) in hosts {
+        let file = dir.join(name);
+        let text = serde_json::to_string_pretty(&manifest).unwrap_or_default();
+        if std::fs::read_to_string(&file).ok().as_deref() != Some(text.as_str()) { let _ = std::fs::write(&file, &text); }
+        #[cfg(windows)]
+        for k in keys {
+            use std::os::windows::process::CommandExt;
+            const NO_WINDOW: u32 = 0x0800_0000;
+            let key = format!(r"HKCU\{k}\NativeMessagingHosts\{BROWSER_HOST}");
+            let val = file.to_string_lossy().to_string();
+            let now = std::process::Command::new("reg").args(["query", &key, "/ve"]).creation_flags(NO_WINDOW).output();
+            if now.map_or(false, |o| String::from_utf8_lossy(&o.stdout).contains(&val)) { continue; }
             let ok = std::process::Command::new("reg").args(["add", &key, "/ve", "/t", "REG_SZ", "/d", &val, "/f"])
                 .creation_flags(NO_WINDOW).stdout(Stdio::null()).stderr(Stdio::null()).status().map_or(false, |s| s.success());
-            log(app, &format!("browser | firefox host {}", if ok { "registered" } else { "NOT registered" }));
+            log(app, &format!("browser | {k} host {}", if ok { "registered" } else { "NOT registered" }));
         }
+        #[cfg(not(windows))]
+        let _ = keys;
     }
 }
 

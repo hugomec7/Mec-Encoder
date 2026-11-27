@@ -33,10 +33,10 @@
     "message": "连接 Mec Encoder"
   },
   "help1": {
-    "message": "此电脑上需要安装 Mec Encoder 0.3.13 或更高版本。"
+    "message": "此电脑上需要安装最新版本的 Mec Encoder。"
   },
   "help2": {
-    "message": "打开一次应用，它会自动连接到 Firefox。"
+    "message": "打开一次应用，它会自动连接到浏览器。"
   },
   "help3": {
     "message": "然后再次点击 Mec Encoder 按钮。"

@@ -6,6 +6,7 @@
    Tudo numa "shadow root" para o site não mexer no visual. */
 (() => {
   if (window.__mecFloat) return; window.__mecFloat = true;
+  const browser = globalThis.browser || chrome;   // Chrome e Edge
   const t = (k) => browser.i18n.getMessage(k);
   const MIN_W = 200, MIN_H = 120, PAD = 10, SIZE = 32;
   const site = location.hostname.replace(/^www\./, '');

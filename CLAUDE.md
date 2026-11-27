@@ -73,7 +73,8 @@ responda em português, direto, sem jargão.
   `HKCU\Software\Mozilla\NativeMessagingHosts\com.hugomec.mecencoder` (`register_browser` em `main.rs`).
 - Com `--mec-link` o app abre minimizado e não rouba o foco; com ele já aberto, o link vai para a aba Baixar sem trazer
   a janela para a frente (evento `ext-link`, pendentes via `ext_take`).
-- Instalar para teste: Firefox › `about:debugging` › Este Firefox › Carregar extensão temporária › `manifest.json`.
+- Testar: Firefox › `about:debugging` › Carregar extensão temporária › `browser/dist/firefox/manifest.json`.
+  Chrome/Edge › `chrome://extensions` (`edge://extensions`) › Modo do desenvolvedor › Carregar sem compactação › `browser/dist/chromium`.
 - Versão de verdade (instalada de vez): assinada no addons.mozilla.org como "On your own" (unlisted), pelo Hugo
   (conta dele). Fluxo de cada versão nova da extensão:
   1. Subir `version` no `manifest.json` e gerar o zip em `D:\hugo\Projetos\Apps\MecEncoder\Extensoes\`.

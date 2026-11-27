@@ -1,3 +1,4 @@
+if (typeof globalThis.browser === 'undefined') globalThis.browser = chrome;   // Chrome e Edge
 /* Menu do ícone.
    Aba Baixar: mostra o link que vai ser baixado (o copiado ou a página) e as opções.
    Aba Avançado: botão em cima dos vídeos (liga/desliga, posição padrão, posições salvas, sites sem o botão). */

@@ -33,10 +33,10 @@
     "message": "Mec Encoder を接続"
   },
   "help1": {
-    "message": "このコンピューターに Mec Encoder 0.3.13 以降がインストールされている必要があります。"
+    "message": "このコンピューターに最新版の Mec Encoder がインストールされている必要があります。"
   },
   "help2": {
-    "message": "アプリを一度開くと、自動で Firefox に接続されます。"
+    "message": "アプリを一度開くと、自動でブラウザーに接続されます。"
   },
   "help3": {
     "message": "その後、もう一度 Mec Encoder ボタンをクリックしてください。"
