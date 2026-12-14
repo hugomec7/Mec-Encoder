@@ -130,20 +130,36 @@
   // ---------- enviar ----------
   // No X: o link do post do vídeo (a página costuma ser a timeline). Nos outros sites: a página
   // (dentro de um player embutido, é o link do próprio player).
+  // X (dez/2026): os posts são <article> sem data-testid e a hora não tem mais <time>. Por isso não depende disso:
+  // pega o <article> do vídeo e o /usuario/status/ID que mais aparece nele (hora, visualizações, "tela cheia"
+  // apontam para o próprio post; um vídeo de outro post aparece uma vez só). Sem post nem página de post: nada
+  // (mandar x.com/home faria o app abrir a lista da timeline).
+  const isX = /(^|\.)(x|twitter)\.com$/.test(site);
+  const statusOf = (href) => {
+    try { const m = new URL(href, location.origin).pathname.match(/^\/([^/]+)\/status\/(\d+)/); return m && m[1] !== 'i' ? `/${m[1]}/status/${m[2]}` : null; }
+    catch { return null; }
+  };
   function linkFor(v) {
-    const post = v && v.closest('article[data-testid="tweet"]');
+    if (!isX) return location.href;
+    const post = v && v.closest('article');
     if (post) {
-      const a = [...post.querySelectorAll('a[href*="/status/"]')].find((x) => x.querySelector('time'));
-      const m = a && new URL(a.getAttribute('href'), location.origin).pathname.match(/^\/[^/]+\/status\/\d+/);
-      if (m) return `https://x.com${m[0]}`;
+      const count = new Map();
+      post.querySelectorAll('a[href*="/status/"]').forEach((a) => {
+        const s = statusOf(a.getAttribute('href'));
+        if (s) count.set(s, (count.get(s) || 0) + 1);
+      });
+      const best = [...count.entries()].sort((a, b) => b[1] - a[1])[0];
+      if (best) return `https://x.com${best[0]}`;
     }
-    return location.href;
+    const here = statusOf(location.href);
+    return here ? `https://x.com${here}` : '';
   }
   async function send(kind) {
     btn.classList.remove('ok', 'err');
     let r = null;
     const link = linkFor(video);
-    try { r = await browser.runtime.sendMessage({ type: 'send', link, page: location.href, kind }); } catch {}
+    // sem link do post (X mudou de novo?): o mec-link tenta o link copiado ou a página, sem mandar a timeline
+    try { r = await browser.runtime.sendMessage({ type: 'send', link, page: link ? location.href : '', kind }); } catch {}
     const ok = !!(r && r.ok);
     btn.classList.add(ok ? 'ok' : 'err');
     btn.title = ok ? t('sent') : t('noApp');
