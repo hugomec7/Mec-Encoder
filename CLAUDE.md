@@ -62,9 +62,9 @@ responda em português, direto, sem jargão.
   respondidas com `sendResponse` + `return true`). Manifests: `browser/manifest.firefox.json` e
   `browser/manifest.chromium.json` (Chrome e Edge: `service_worker`, campo `key` = ID fixo). Mesma `version` nos dois.
 - `python browser/build.py` monta `browser/dist/firefox` e `browser/dist/chromium` (pastas para carregar no navegador,
-  fora do git) e os zips das lojas em `D:\hugo\Projetos\Apps\MecEncoder\Extensoes` (o zip do Chrome sai sem `key`).
+  fora do git) e os zips das lojas em `D:\hugo\Projetos\Apps\MecEncoder\Extensoes\<Firefox|Edge>\<versão>\` (o zip do Edge sai sem `key`).
 - ID no Chrome/Edge: `CHROMIUM_EXT_IDS` em `main.rs` (`allowed_origins` do `chromium.json`). Hoje só o ID de teste
-  (chave em `Apps\MecEncoder\Extensoes\chromium-key.pem`, **nunca no git**). Depois do 1º envio à Chrome Web Store:
+  (chave em `Apps\MecEncoder\Extensoes\Chave (nao compartilhar)\chromium-key.pem`, **nunca no git**). Depois do 1º envio à Chrome Web Store:
   painel › Package › View public key → pôr no `key` do manifest e trocar o ID em `CHROMIUM_EXT_IDS`. O Edge dá outro ID
   (fim do endereço da extensão na loja do Edge): acrescentar na lista. Lojas: Chrome "Unlisted", Edge "Hidden".
 - O app grava as chaves `HKCU\Software\{Mozilla,Google\Chrome,Microsoft\Edge,Chromium}\NativeMessagingHosts\com.hugomec.mecencoder`.
@@ -87,8 +87,8 @@ responda em português, direto, sem jargão.
   Chrome/Edge › `chrome://extensions` (`edge://extensions`) › Modo do desenvolvedor › Carregar sem compactação › `browser/dist/chromium`.
 - Versão de verdade (instalada de vez): assinada no addons.mozilla.org como "On your own" (unlisted), pelo Hugo
   (conta dele). Fluxo de cada versão nova da extensão:
-  1. Subir `version` no `manifest.json` e gerar o zip em `D:\hugo\Projetos\Apps\MecEncoder\Extensoes\`.
-  2. O Hugo envia o zip no AMO e baixa o `.xpi` assinado (salvar na mesma pasta Extensoes).
+  1. Subir `version` nos dois manifests e rodar `python browser/build.py` (zip em `Extensoes\Firefox\<versão>\`).
+  2. O Hugo envia o zip no AMO e baixa o `.xpi` assinado (salvar em `Extensoes\Firefox\<versão>\` como `MecEncoder-Firefox-<versão>.xpi`).
   3. Anexar o `.xpi` ao release do app (`gh release upload vX.Y.Z MecEncoder-Firefox-A.B.C.xpi`) e pôr a versão
      nova **no fim** da lista de `browser/firefox-updates.json` (no main). O Firefox atualiza sozinho por esse arquivo
      (`update_url` no manifest; **nunca mudar esse endereço**, senão quem já instalou para de receber).

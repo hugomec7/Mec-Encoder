@@ -5,7 +5,8 @@
 - browser/src/            código comum (popup, background, botão em cima dos vídeos, textos, ícones)
 - browser/manifest.*.json o manifest de cada um (firefox, chromium = Chrome e Edge)
 - browser/dist/<nome>/     pasta pronta para carregar no navegador (Firefox: about:debugging; Chrome/Edge: Carregar sem compactação)
-- Apps/MecEncoder/Extensoes/MecEncoder-<Firefox|Edge>-X.Y.Z.zip  o zip para enviar à loja
+- Apps/MecEncoder/Extensoes/<Firefox|Edge>/X.Y.Z/MecEncoder-<Firefox|Edge>-X.Y.Z.zip  o zip para enviar à loja
+  (o .xpi assinado do Firefox vai para a mesma pasta da versão)
 
 O zip do Edge sai SEM o campo "key" (a loja dá o próprio ID); a pasta dist/chromium fica com ele, para quem carrega
 sem compactação (Chrome) ter sempre o mesmo ID. Os dois manifests precisam ter a mesma versão.
@@ -32,7 +33,8 @@ for target, label in TARGETS.items():
     (folder / 'manifest.json').write_text(json.dumps(man, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     if out.is_dir():
         store = dict(man); store.pop('key', None)
-        z = out / f'MecEncoder-{label}-{version}.zip'
+        (out / label / version).mkdir(parents=True, exist_ok=True)
+        z = out / label / version / f'MecEncoder-{label}-{version}.zip'
         with zipfile.ZipFile(z, 'w', zipfile.ZIP_DEFLATED) as zf:
             for f in sorted(p for p in folder.rglob('*') if p.is_file() and p.name != 'manifest.json'):
                 zf.write(f, f.relative_to(folder).as_posix())
