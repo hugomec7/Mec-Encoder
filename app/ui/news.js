@@ -3,26 +3,26 @@ window.MEC_NEWS = [
  {
   "version": "0.3.15",
   "en": [
-   "**Browser extension 1.4.1: the button on top of videos works on X again.** X changed how its pages are built and the button could no longer find the post of the video: on the timeline it sent `x.com/home` (and the app opened the \"pick videos\" window, minimized), and in a conversation it sent the main post even for a video in a reply. Now it finds the post of the video it is on, and never sends the timeline. Installed extensions update by themselves.",
+   "**X videos download normally again (browser extension 1.4.1).** X changed how its pages are built and the button could no longer find the post of the video: on the timeline it sent `x.com/home` (and the app opened the \"pick videos\" window, minimized), and in a conversation it sent the main post even for a video in a reply. Now it finds the post of the video it is on, never sends the timeline, and X videos download normally again, on the timeline, in conversations and in replies. Installed extensions update by themselves.",
    "**Chrome and Edge.** The app now also tells Chrome, Edge and Chromium where `mec-link.exe` is, so the same extension works there (for now, load it in developer mode; the Edge Add-ons page is coming). It also recognizes the extension installed from the Edge store by itself.",
    "**Updating in two steps.** Clicking Update starts the download right away, with a progress bar in the top button, in the corner notice and in Settings. When it finishes, the button turns green: **Restart and install** closes the app, installs and opens the new version. If something is converting or downloading, it asks first.",
    "**Fixed:** the Firefox icon in News, Settings and the Download tab card could show only a purple circle."
   ],
   "pt": [
-   "**Extensão do navegador 1.4.1: o botão em cima dos vídeos voltou a funcionar no X.** O X mudou a forma como monta as páginas e o botão não achava mais o post do vídeo: na timeline ele mandava `x.com/home` (e o app abria a janela de escolher vídeos, minimizada), e numa conversa mandava o post principal mesmo para o vídeo de uma resposta. Agora ele acha o post do vídeo em que está e nunca manda a timeline. As extensões instaladas se atualizam sozinhas.",
+   "**Vídeos do X voltaram a baixar normalmente (extensão do navegador 1.4.1).** O X mudou a forma como monta as páginas e o botão não achava mais o post do vídeo: na timeline ele mandava `x.com/home` (e o app abria a janela de escolher vídeos, minimizada), e numa conversa mandava o post principal mesmo para o vídeo de uma resposta. Agora ele acha o post do vídeo em que está, nunca manda a timeline, e os vídeos do X voltaram a baixar normalmente, na timeline, em conversas e em respostas. As extensões instaladas se atualizam sozinhas.",
    "**Chrome e Edge.** O app agora também avisa o Chrome, o Edge e o Chromium onde está o `mec-link.exe`, então a mesma extensão funciona neles (por enquanto, carregada no modo desenvolvedor; a página na loja do Edge vem em seguida). Ele também reconhece sozinho a extensão instalada pela loja do Edge.",
    "**Atualização em dois passos.** Clicar em Atualizar começa o download na hora, com uma barra no botão do topo, no aviso do canto e nas Configurações. Quando termina, o botão fica verde: **Reiniciar e instalar** fecha o app, instala e abre a versão nova. Se estiver convertendo ou baixando algo, ele pergunta antes.",
    "**Corrigido:** o ícone do Firefox nas Novidades, nas Configurações e no cartão da aba Baixar podia aparecer só como um círculo roxo."
   ],
   "hl": {
    "en": {
-    "title": "The video button works on X again",
-    "text": "X changed its pages and the button on top of videos sent the timeline instead of the post. Fixed in extension 1.4.1, which updates by itself.",
+    "title": "X videos download normally again",
+    "text": "X changed its pages and the extension's button sent the timeline instead of the post, so nothing downloaded. Fixed in extension 1.4.1, which updates by itself.",
     "action": "firefox"
    },
    "pt": {
-    "title": "O botão em cima dos vídeos voltou a funcionar no X",
-    "text": "O X mudou as páginas e o botão mandava a timeline em vez do post. Corrigido na extensão 1.4.1, que se atualiza sozinha.",
+    "title": "Vídeos do X voltaram a baixar normalmente",
+    "text": "O X mudou as páginas e o botão da extensão mandava a timeline em vez do post, então nada baixava. Corrigido na extensão 1.4.1, que se atualiza sozinha.",
     "action": "firefox"
    }
   },
