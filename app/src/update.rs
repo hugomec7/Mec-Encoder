@@ -109,33 +109,57 @@ fn detached(program: &str, args: &[String]) -> Result<(), String> {
     c.spawn().map(|_| ()).map_err(|e| e.to_string())
 }
 
-/// Baixa e instala. Se der certo, o app precisa fechar logo em seguida.
-pub fn install(app: &AppHandle, latest: &Latest) -> Result<(), String> {
-    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+/// Atualização em dois passos (como no MecDrive): `download` baixa e confere (barra no botão) e guarda o arquivo;
+/// `apply` fecha e instala. Entre os dois o app continua normal, com o botão "Reiniciar e instalar".
+static READY: std::sync::Mutex<Option<(PathBuf, String)>> = std::sync::Mutex::new(None);
+
+fn tmp_dir() -> Result<PathBuf, String> {
     let tmp: PathBuf = std::env::temp_dir().join("MecEncoderUpdate");
     std::fs::create_dir_all(&tmp).map_err(|e| e.to_string())?;
+    Ok(tmp)
+}
+
+/// 1º passo: baixa o instalador (MSI) ou o zip portátil e confere o SHA-256.
+pub fn download_update(app: &AppHandle, latest: &Latest) -> Result<(), String> {
+    let tmp = tmp_dir()?;
+    let _ = app.emit("update-progress", json!({ "done": 0, "total": 1 }));
+    let (asset, file) = if is_portable() {
+        (&latest.portable, tmp.join(format!("MecEncoder_{}_x64_portable.zip", latest.version)))
+    } else {
+        (&latest.msi, tmp.join(format!("MecEncoder_{}_x64.msi", latest.version)))
+    };
+    download(app, asset, &file)?;
+    *READY.lock().unwrap() = Some((file, latest.version.clone()));
+    Ok(())
+}
+
+/// Versão já baixada e pronta para instalar (o botão vira "Reiniciar e instalar").
+pub fn ready_version() -> Option<String> {
+    READY.lock().unwrap().as_ref().filter(|(f, _)| f.is_file()).map(|(_, v)| v.clone())
+}
+
+/// 2º passo: instala o que foi baixado. Se der certo, o app precisa fechar logo em seguida.
+pub fn apply() -> Result<(), String> {
+    let (file, _) = READY.lock().unwrap().clone().filter(|(f, _)| f.is_file()).ok_or("no update downloaded")?;
+    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
     if is_portable() {
-        // Baixa o mesmo .zip da página de releases e extrai por cima da pasta do app.
-        let zip_path = tmp.join(format!("MecEncoder_{}_x64_portable.zip", latest.version));
-        download(app, &latest.portable, &zip_path)?;
+        // extrai o zip baixado por cima da pasta do app
         let dir = exe.parent().ok_or("no app folder")?.to_path_buf();
         let old = exe.with_extension("old");
         let _ = std::fs::remove_file(&old);
         std::fs::rename(&exe, &old).map_err(|e| e.to_string())?;
-        if let Err(e) = extract_portable(&zip_path, &dir, &exe) {
+        if let Err(e) = extract_portable(&file, &dir, &exe) {
             let _ = std::fs::remove_file(&exe);
             let _ = std::fs::rename(&old, &exe);
             return Err(e);
         }
         detached(&exe.to_string_lossy(), &[])
     } else {
-        let msi = tmp.join(format!("MecEncoder_{}_x64.msi", latest.version));
-        download(app, &latest.msi, &msi)?;
         // Espera o app fechar, instala por cima (as configurações ficam) e abre a versão nova.
-        let script = tmp.join("update.cmd");
+        let script = tmp_dir()?.join("update.cmd");
         let body = format!(
             "@echo off\r\nping -n 3 127.0.0.1 >nul\r\nmsiexec /i \"{}\" /passive /norestart\r\nstart \"\" \"{}\"\r\n",
-            msi.display(), exe.display()
+            file.display(), exe.display()
         );
         std::fs::write(&script, body).map_err(|e| e.to_string())?;
         detached("cmd.exe", &["/C".into(), script.to_string_lossy().into_owned()])

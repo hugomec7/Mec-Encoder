@@ -339,3 +339,20 @@
   };
   Object.entries(T).forEach(([lang, v]) => { const L = window.MEC_I18N[lang]; if (L) K.forEach((k, i) => { L[k] = v[i]; }); });
 })();
+// Atualização em dois cliques: baixar (barra) e depois "Reiniciar e instalar", nos 10 idiomas.
+(() => {
+  const K = ['updRestart', 'updRestarting', 'updReadyTitle', 'updReadySub', 'updBusy', 'updFail'];
+  const T = {
+    en: ['Restart and install', 'Restarting…', (v) => `Mec Encoder ${v} is downloaded`, 'Restart to install. Your queue and settings stay.', 'Converting or downloading now: that work stops. Restart anyway?', 'Couldn’t update'],
+    pt: ['Reiniciar e instalar', 'Reiniciando…', (v) => `Mec Encoder ${v} baixado`, 'Reinicie para instalar. A fila e as configurações continuam.', 'Está convertendo ou baixando agora: isso para. Reiniciar mesmo assim?', 'Não deu para atualizar'],
+    es: ['Reiniciar e instalar', 'Reiniciando…', (v) => `Mec Encoder ${v} descargado`, 'Reinicia para instalar. La cola y los ajustes se mantienen.', 'Está convirtiendo o descargando ahora: eso se detiene. ¿Reiniciar de todos modos?', 'No se pudo actualizar'],
+    fr: ['Redémarrer et installer', 'Redémarrage…', (v) => `Mec Encoder ${v} est téléchargé`, 'Redémarrez pour installer. La file et les réglages restent.', 'Conversion ou téléchargement en cours : ils s’arrêtent. Redémarrer quand même ?', 'Mise à jour impossible'],
+    de: ['Neu starten und installieren', 'Neustart…', (v) => `Mec Encoder ${v} ist heruntergeladen`, 'Neu starten zum Installieren. Warteschlange und Einstellungen bleiben.', 'Es wird gerade konvertiert oder geladen: das wird abgebrochen. Trotzdem neu starten?', 'Update fehlgeschlagen'],
+    it: ['Riavvia e installa', 'Riavvio…', (v) => `Mec Encoder ${v} è scaricato`, 'Riavvia per installare. Coda e impostazioni restano.', 'Sta convertendo o scaricando: verrà interrotto. Riavviare comunque?', 'Impossibile aggiornare'],
+    ru: ['Перезапустить и установить', 'Перезапуск…', (v) => `Mec Encoder ${v} загружен`, 'Перезапустите для установки. Очередь и настройки сохранятся.', 'Сейчас идёт конвертация или загрузка: она остановится. Всё равно перезапустить?', 'Не удалось обновить'],
+    ja: ['再起動してインストール', '再起動中…', (v) => `Mec Encoder ${v} をダウンロードしました`, '再起動するとインストールされます。キューと設定はそのままです。', '変換またはダウンロード中です。中断されますが、再起動しますか？', '更新できませんでした'],
+    ko: ['다시 시작하고 설치', '다시 시작하는 중…', (v) => `Mec Encoder ${v} 다운로드 완료`, '다시 시작하면 설치됩니다. 대기열과 설정은 유지됩니다.', '지금 변환 또는 다운로드 중입니다. 중단됩니다. 그래도 다시 시작할까요?', '업데이트하지 못했습니다'],
+    zh: ['重启并安装', '正在重启…', (v) => `Mec Encoder ${v} 已下载`, '重启即可安装。队列和设置会保留。', '正在转换或下载：将会中断。仍要重启吗？', '无法更新'],
+  };
+  Object.entries(T).forEach(([lang, v]) => { const L = window.MEC_I18N[lang]; if (L) K.forEach((k, i) => { L[k] = v[i]; }); });
+})();

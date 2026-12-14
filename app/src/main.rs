@@ -1213,14 +1213,28 @@ async fn check_update(app: AppHandle, state: State<'_, AppState>) -> Result<Opti
 }
 
 #[tauri::command]
-async fn install_update(app: AppHandle, state: State<'_, AppState>) -> Result<(), String> {
+async fn download_update(app: AppHandle, state: State<'_, AppState>) -> Result<String, String> {
     let latest = state.latest.lock().unwrap().clone().ok_or("no update")?;
     let app2 = app.clone();
-    tauri::async_runtime::spawn_blocking(move || update::install(&app2, &latest)).await.map_err(|e| e.to_string())??;
+    let l2 = latest.clone();
+    tauri::async_runtime::spawn_blocking(move || update::download_update(&app2, &l2)).await.map_err(|e| e.to_string())??;
+    Ok(latest.version)
+}
+
+/// "Reiniciar e instalar": instala o que já foi baixado e fecha o app (o instalador abre a versão nova).
+#[tauri::command]
+fn apply_update(app: AppHandle, state: State<'_, AppState>) -> Result<(), String> {
+    update::apply()?;
     kill_all(&state.children);
+    kill_all(&state.proxy_children);
+    state.downloads.stop_all();
     app.exit(0);
     Ok(())
 }
+
+/// Versão já baixada (o app reabriu a tela sem reiniciar): o botão já mostra "Reiniciar e instalar".
+#[tauri::command]
+fn update_ready() -> Option<String> { update::ready_version() }
 
 // ======================================================================
 
@@ -1337,7 +1351,7 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             render_cancel, pick, add, pick_dir, save_queue, restore_queue, power, set_watch, job_status, open_jobs_dir, automation_info, forget, duplicate, preview, waveform, render, stop, get_state, save_presets, save_settings,
-            default_presets, view_frame, view_play, view_cache, view_note, play_file, play_live, play_stop, play_proxy, previews_size, previews_clear, previews_prune, import_enc, export_presets, import_presets, reveal, open_data_dir, open_log, open_url, notify, ready, ext_take, firefox_info, firefox_install, check_update, install_update,
+            default_presets, view_frame, view_play, view_cache, view_note, play_file, play_live, play_stop, play_proxy, previews_size, previews_clear, previews_prune, import_enc, export_presets, import_presets, reveal, open_data_dir, open_log, open_url, notify, ready, ext_take, firefox_info, firefox_install, check_update, download_update, apply_update, update_ready,
             downloader::dl_status, downloader::dl_install, downloader::dl_update, downloader::dl_start, downloader::dl_cancel, downloader::dl_open_dir, downloader::dl_clipboard, downloader::dl_play, downloader::dl_rename, downloader::dl_accounts, downloader::dl_login, downloader::dl_logout, downloader::dl_info
         ])
         .build(tauri::generate_context!())

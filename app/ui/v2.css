@@ -1280,3 +1280,12 @@
 .news-hl-ok{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:7px;font-size:12px;font-weight:600;color:var(--green,#2fbf71);background:color-mix(in srgb,var(--green,#2fbf71) 14%,transparent)}
 .fx-row{display:inline-flex;align-items:center;gap:8px}
 .fx-ok{font-size:12px;font-weight:600;color:var(--green,#2fbf71)}
+
+/* atualização em dois cliques: barra de download dentro do botão do topo e no aviso; pronto = verde */
+.update-pill.dl{background:linear-gradient(90deg,var(--blue) var(--p,0%),color-mix(in srgb,var(--blue) 28%,#0b0d12) var(--p,0%));cursor:default;animation:none}
+.update-pill.dl:active{transform:none}
+.update-pill.ready{background:var(--green,#2fbf71);box-shadow:0 2px 10px color-mix(in srgb,var(--green,#2fbf71) 40%,transparent)}
+.update-pill:disabled{opacity:.75;pointer-events:none}
+.upd-card div > i{display:block;width:220px;height:4px;margin-top:6px;border-radius:2px;background:var(--fill-2);position:relative;overflow:hidden}
+.upd-card div > i::after{content:"";position:absolute;inset:0;right:auto;width:var(--p,0%);background:var(--blue);transition:width .3s}
+.upd-card .ico.ok{color:var(--green,#2fbf71);background:color-mix(in srgb,var(--green,#2fbf71) 16%,transparent)}

@@ -2646,7 +2646,10 @@
       <div class="sec-label">${L.updates}</div>
       <div class="group">
         ${row(L.autoUpdate, `<button class="switch ${autoUpd() ? 'on' : ''}" id="swAutoUpd"></button>`, L.autoUpdateSub)}
-        ${row(`${L.version} ${esc(S.version)}`, S.update
+        ${row(`${L.version} ${esc(S.version)}`, S.updReady
+          ? `<button class="btn small" id="bSheetUpdate">${esc(L.updRestart)}</button>`
+          : S.updating != null ? `<span class="field">${esc(L.updating(S.updating))}</span>`
+          : S.update
           ? `<button class="btn small" id="bSheetUpdate">${L.updateNow} · ${esc(S.update.version)}</button>`
           : `<button class="field pick" id="bCheckUpdate">${L.checkUpdates}</button>`)}
       </div>
@@ -2667,7 +2670,7 @@
     $('#bOpenLog').onclick = () => (REAL ? inv('open_log').catch((e) => toast(String(e))) : toast('render.log'));
     const cu = $('#bCheckUpdate'); if (cu) cu.onclick = () => checkUpdate(true);
     $('#swAutoUpd').onclick = () => { S.set.autoUpdate = !autoUpd(); saveSettings(); renderSheet(); renderUpdCard(); if (autoUpd()) checkUpdate(false); };
-    const su = $('#bSheetUpdate'); if (su) su.onclick = installUpdate;
+    const su = $('#bSheetUpdate'); if (su) su.onclick = (e) => installUpdate(e.currentTarget);
     $('#bAddWatch').onclick = addWatch;
     $('#swViewStats').onclick = () => { S.set.viewStats = !S.set.viewStats; saveSettings(); renderSheet(); if (!S.set.viewStats) $('#pvStat').hidden = true; };
     const showPrev = (n) => { const el = $('#prevSize'); if (el) el.textContent = n > 0 ? fmtMB(n / 1e6) : L.none; };
@@ -4121,10 +4124,17 @@
   }
 
   /* ---------- atualização ---------- */
+  /* Atualização em dois cliques (como no MecDrive): o 1º baixa na hora, com a barra no próprio botão;
+     terminou, o botão vira "Reiniciar e instalar"; o 2º fecha, instala e abre a versão nova.
+     S.updating = % do download (null = parado); S.updReady = versão já baixada. */
   function renderUpdateBtn() {
     const b = $('#bUpdate'); if (!b) return;
-    b.hidden = !S.update;
-    if (S.update) b.querySelector('span').textContent = S.updating != null ? L.updating(S.updating) : L.updateAvail(S.update.version);
+    b.hidden = !S.update && !S.updReady;
+    b.classList.toggle('dl', S.updating != null);
+    b.classList.toggle('ready', !!S.updReady);
+    b.style.setProperty('--p', `${S.updating || 0}%`);
+    b.querySelector('span').textContent = S.updReady ? L.updRestart
+      : S.updating != null ? L.updating(S.updating) : S.update ? L.updateAvail(S.update.version) : '';
   }
   /* procura sozinha (ligado por padrão): ao abrir, a cada 3 horas e ao voltar para o app depois de 30 min;
      achou uma versão nova, mostra o aviso no canto com "Atualizar agora" */
@@ -4148,25 +4158,45 @@
   window.addEventListener('focus', () => { if (REAL && autoUpd() && Date.now() - lastCheck > 30 * 60e3) checkUpdate(false); });
   // aviso no canto: some com "Depois" até sair outra versão
   function renderUpdCard() {
-    const c = $('#updCard'); const u = S.update;
-    const show = !!u && autoUpd() && (S.updating != null || S.set.updSkip !== u.version);
+    const c = $('#updCard'); const u = S.update; const ver = S.updReady || (u && u.version);
+    // baixando ou pronto: o aviso aparece mesmo com "Depois" (foi você que mandou baixar)
+    const show = !!ver && (S.updating != null || (!!S.updReady && S.set.updReadySkip !== ver) || (!!u && autoUpd() && S.set.updSkip !== u.version));
     c.hidden = !show; if (!show) return;
-    c.innerHTML = S.updating != null
-      ? `<b>${esc(L.updating(S.updating))}</b><i style="--p:${S.updating}%"></i>`
-      : `<span class="ico">${ICONS.down}</span><div><b>${esc(L.updCardTitle(u.version))}</b><small>${esc(L.updCardSub)}</small></div>
+    c.innerHTML = S.updReady
+      ? `<span class="ico ok">${ICONS.check || ICONS.down}</span><div><b>${esc(L.updReadyTitle(ver))}</b><small>${esc(L.updReadySub)}</small></div>
+         <button class="btn small" id="bUpdNow">${esc(L.updRestart)}</button><button class="link" id="bUpdLater">${L.later}</button>`
+      : S.updating != null
+        ? `<span class="ico">${ICONS.down}</span><div><b>${esc(L.updating(S.updating))}</b><i style="--p:${S.updating}%"></i></div>`
+        : `<span class="ico">${ICONS.down}</span><div><b>${esc(L.updCardTitle(u.version))}</b><small>${esc(L.updCardSub)}</small></div>
          <button class="btn small" id="bUpdNow">${L.updateNow}</button><button class="link" id="bUpdLater">${L.later}</button>`;
-    const n = $('#bUpdNow'); if (n) n.onclick = installUpdate;
-    const l = $('#bUpdLater'); if (l) l.onclick = () => { S.set.updSkip = u.version; saveSettings(); renderUpdCard(); };
+    const n = $('#bUpdNow'); if (n) n.onclick = (e) => installUpdate(e.currentTarget);
+    const l = $('#bUpdLater'); if (l) l.onclick = () => {
+      if (S.updReady) S.set.updReadySkip = S.updReady; else S.set.updSkip = u.version;
+      saveSettings(); renderUpdCard();
+    };
   }
-  function installUpdate() {
+  // 1º clique: baixa (a barra aparece na hora); depois disso, o mesmo botão instala
+  function installUpdate(at) {
+    if (S.updReady) { applyUpdate(at); return; }
     if (!S.update || S.updating != null) return;
-    S.updating = 0; renderUpdateBtn(); renderUpdCard();
-    inv('install_update').catch((e) => { S.updating = null; renderUpdateBtn(); renderUpdCard(); toast(String(e)); });
+    S.updating = 0; renderUpdateBtn(); renderUpdCard(); renderSheetIfOpen();
+    inv('download_update').then((v) => { S.updating = null; S.updReady = v; notify(L.updReadyTitle(v)); })
+      .catch((e) => { S.updating = null; toast(`${L.updFail}: ${e}`); })
+      .finally(() => { renderUpdateBtn(); renderUpdCard(); renderSheetIfOpen(); });
   }
-  $('#bUpdate').onclick = (e) => openMenu(e.currentTarget, [
-    { label: L.updateNow, value: 'now', icon: ICONS.down }, { label: L.later, value: 'later', icon: ICONS.x }],
-    (v) => v === 'now' && installUpdate());
-  $('#bUpdate').dataset.menu = '1';
+  // 2º clique: fecha, instala e abre de novo. Convertendo ou baixando: pergunta antes (o trabalho em andamento para).
+  function applyUpdate(at) {
+    const busy = !!S.job || DL.running > 0;
+    const go = () => {
+      const b = $('#bUpdate'); if (b) { b.disabled = true; b.querySelector('span').textContent = L.updRestarting; }
+      saveQueue && saveQueue();
+      setTimeout(() => inv('apply_update').catch((e) => { if (b) b.disabled = false; renderUpdateBtn(); toast(`${L.updFail}: ${e}`); }), 300);
+    };
+    if (!busy) { go(); return; }
+    openMenu(at || $('#bUpdate'), [{ head: L.updBusy }, { label: L.updRestart, value: 'yes', icon: ICONS.down }, { label: L.later, value: 'no', icon: ICONS.x }],
+      (v) => v === 'yes' && go());
+  }
+  $('#bUpdate').onclick = (e) => installUpdate(e.currentTarget);
 
   /* ---------- render ----------
      "Renderizar fila": avisa uma vez, quando a fila inteira termina.
@@ -4594,7 +4624,8 @@
     TA.event.listen('ext-link', (e) => dlFromBrowser(e.payload))
       .then(() => inv('ext_take')).then((l) => (l || []).forEach(dlFromBrowser)).catch(() => {});
     on('dl-setup', (p) => { if (DL.setup && !DL.setup.err) { DL.setup = { item: p.item, done: p.done, total: p.total }; dlRender(); } });
-    on('update-progress', (p) => { if (p.total) { S.updating = Math.round(p.done / p.total * 100); renderUpdateBtn(); renderUpdCard(); } });
+    on('update-progress', (p) => { if (p.total && S.updating != null) { S.updating = Math.min(100, Math.floor(p.done / p.total * 100)); renderUpdateBtn(); renderUpdCard(); renderSheetIfOpen(); } });
+    inv('update_ready').then((v) => { if (v) { S.updReady = v; renderUpdateBtn(); renderUpdCard(); } }).catch(() => {});
     setTimeout(() => { if (autoUpd()) checkUpdate(false); prunePreviews(); }, 4000);
   }
 
