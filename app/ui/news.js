@@ -1,6 +1,41 @@
 // Gerado por docs/release-notes/make_news.py — não edite à mão.
 window.MEC_NEWS = [
  {
+  "version": "0.3.15",
+  "en": [
+   "**Browser extension 1.4.1: the button on top of videos works on X again.** X changed how its pages are built and the button could no longer find the post of the video: on the timeline it sent `x.com/home` (and the app opened the \"pick videos\" window, minimized), and in a conversation it sent the main post even for a video in a reply. Now it finds the post of the video it is on, and never sends the timeline. Installed extensions update by themselves.",
+   "**Chrome and Edge.** The app now also tells Chrome, Edge and Chromium where `mec-link.exe` is, so the same extension works there (for now, load it in developer mode; the Edge Add-ons page is coming). It also recognizes the extension installed from the Edge store by itself.",
+   "**Fixed:** the Firefox icon in News, Settings and the Download tab card could show only a purple circle."
+  ],
+  "pt": [
+   "**Extensão do navegador 1.4.1: o botão em cima dos vídeos voltou a funcionar no X.** O X mudou a forma como monta as páginas e o botão não achava mais o post do vídeo: na timeline ele mandava `x.com/home` (e o app abria a janela de escolher vídeos, minimizada), e numa conversa mandava o post principal mesmo para o vídeo de uma resposta. Agora ele acha o post do vídeo em que está e nunca manda a timeline. As extensões instaladas se atualizam sozinhas.",
+   "**Chrome e Edge.** O app agora também avisa o Chrome, o Edge e o Chromium onde está o `mec-link.exe`, então a mesma extensão funciona neles (por enquanto, carregada no modo desenvolvedor; a página na loja do Edge vem em seguida). Ele também reconhece sozinho a extensão instalada pela loja do Edge.",
+   "**Corrigido:** o ícone do Firefox nas Novidades, nas Configurações e no cartão da aba Baixar podia aparecer só como um círculo roxo."
+  ],
+  "hl": {
+   "en": {
+    "title": "The video button works on X again",
+    "text": "X changed its pages and the button on top of videos sent the timeline instead of the post. Fixed in extension 1.4.1, which updates by itself.",
+    "action": "firefox"
+   },
+   "pt": {
+    "title": "O botão em cima dos vídeos voltou a funcionar no X",
+    "text": "O X mudou as páginas e o botão mandava a timeline em vez do post. Corrigido na extensão 1.4.1, que se atualiza sozinha.",
+    "action": "firefox"
+   }
+  },
+  "app": {
+   "en": [
+    "The app also connects to the extension in **Chrome** and **Edge**.",
+    "Fixed: the Firefox icon in News and Settings showed only a purple circle."
+   ],
+   "pt": [
+    "O app também se conecta à extensão no **Chrome** e no **Edge**.",
+    "Corrigido: o ícone do Firefox nas Novidades e nas Configurações aparecia só como um círculo roxo."
+   ]
+  }
+ },
+ {
   "version": "0.3.14",
   "en": [
    "**Installing the Firefox extension is clear now.** The **Install extension** button is in three places: the News window (the whole highlight card installs), the Download tab card and Settings › Firefox extension, now with the Firefox icon and a line explaining what happens. Clicking opens the signed extension in Firefox (even if your default browser is another one), and Firefox asks to add it.",
@@ -143,15 +178,6 @@ window.MEC_NEWS = [
    "Copiar o link de um vídeo ou de todos os selecionados, subpasta só para os selecionados, e o X tira todos os selecionados (Ctrl+Shift+Z traz de volta).",
    "**Aviso de repetidos**: o mesmo vídeo colado duas vezes (mesmo como twitter.com e x.com, ou com `?s=20`) fica marcado, com \"Remover repetidos\".",
    "**Modelo do nome do arquivo** (Baixar → Opções): `{usuario}_{titulo}_{id}` por padrão, com `{site}`, `{data}` e `{qualidade}`. Vale em todo download, inclusive o Baixar rápido. Etiqueta vazia some junto com o separador."
-  ]
- },
- {
-  "version": "0.3.7",
-  "en": [
-   "**Fix: \"Delete original\" works again.** Since 0.3.4 the new player kept the video open for the preview, and Windows doesn't move an open file to the Recycle Bin, so the original stayed in place without any warning. Now the preview lets go of the file before deleting, it tries again for a few seconds if another program is holding it, and if it still can't, a message says so (the new file is always saved)."
-  ],
-  "pt": [
-   "**Correção: \"Apagar o original\" voltou a funcionar.** Desde a 0.3.4 o player novo deixava o vídeo aberto para a prévia, e o Windows não manda para a Lixeira um arquivo aberto, então o original ficava no lugar sem nenhum aviso. Agora a prévia solta o arquivo antes de apagar, tenta de novo por alguns segundos se outro programa estiver segurando, e se mesmo assim não der, aparece um aviso (o arquivo novo é sempre salvo)."
   ]
  }
 ];
