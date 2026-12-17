@@ -581,10 +581,15 @@ pub fn netscape(cookies: &[Cookie], host: &str, now: i64) -> String {
     out
 }
 
+/// Cookies que não podem ir para o yt-dlp: ficam presos ao navegador da janela de login.
+/// `_waftokenid` (anti-robô do TikTok): enviado por outro programa, o TikTok responde 403 a tudo (dez/2026).
+const COOKIES_DO_NAVEGADOR: &[&str] = &["_waftokenid"];
+
 /// Junta os arquivos de sessão de cada conta num só (o yt-dlp aceita um arquivo).
 pub fn merge_cookie_files(files: &[PathBuf]) -> String {
     let mut out = String::from("# Netscape HTTP Cookie File\n");
-    for f in files { if let Ok(t) = std::fs::read_to_string(f) { for l in t.lines().filter(|l| !l.trim().is_empty() && (!l.starts_with('#') || l.starts_with("#HttpOnly_"))) { out.push_str(l); out.push('\n'); } } }
+    let preso = |l: &str| l.split('\t').nth(5).map_or(false, |name| COOKIES_DO_NAVEGADOR.contains(&name));
+    for f in files { if let Ok(t) = std::fs::read_to_string(f) { for l in t.lines().filter(|l| !l.trim().is_empty() && (!l.starts_with('#') || l.starts_with("#HttpOnly_")) && !preso(l)) { out.push_str(l); out.push('\n'); } } }
     out
 }
 
@@ -1068,6 +1073,10 @@ mod tests {
         std::fs::write(d.join("b.txt"), "#HttpOnly_.b.com\tTRUE\t/\tTRUE\t1\tx\ty\n").unwrap();
         let m = merge_cookie_files(&[d.join("a.txt"), d.join("b.txt"), d.join("nao-existe.txt")]);
         assert_eq!(m, "# Netscape HTTP Cookie File\n.a.com\tTRUE\t/\tTRUE\t1\tx\ty\n#HttpOnly_.b.com\tTRUE\t/\tTRUE\t1\tx\ty\n");
+        // TikTok: a ficha anti-robô da janela de login fica de fora (senão 403); a sessão vai
+        std::fs::write(d.join("tt.txt"), "#HttpOnly_.tiktok.com\tTRUE\t/\tTRUE\t1\tsessionid\ts\n.www.tiktok.com\tTRUE\t/\tTRUE\t1\t_waftokenid\tw\n").unwrap();
+        let m = merge_cookie_files(&[d.join("tt.txt")]);
+        assert_eq!(m, "# Netscape HTTP Cookie File\n#HttpOnly_.tiktok.com\tTRUE\t/\tTRUE\t1\tsessionid\ts\n");
         let _ = std::fs::remove_dir_all(&d);
     }
 
