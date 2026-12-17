@@ -1,5 +1,13 @@
 # Changelog · Novidades
 
+## 0.3.16
+
+**English**
+- **TikTok downloads work again with your account.** Videos that need login (for example, age-restricted ones) failed with "HTTP Error 403: Forbidden" even after logging in. The cause was a single anti-bot cookie from TikTok that only works in the login window's browser; sent by the downloader, TikTok blocked everything. The app now sends your TikTok session without that cookie, and these videos download normally. The login you already saved keeps working.
+
+**Português**
+- **TikTok voltou a baixar com a sua conta.** Vídeos que pedem login (por exemplo, os restritos por idade) davam "HTTP Error 403: Forbidden" mesmo depois de entrar na conta. A causa era um único cookie anti-robô do TikTok que só vale no navegador da janela de login; enviado pelo baixador, o TikTok bloqueava tudo. Agora o app manda a sua sessão do TikTok sem esse cookie, e esses vídeos baixam normalmente. O login que você já fez continua valendo.
+
 ## 0.3.15
 
 **English**

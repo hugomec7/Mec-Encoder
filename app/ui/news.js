@@ -1,6 +1,35 @@
 // Gerado por docs/release-notes/make_news.py — não edite à mão.
 window.MEC_NEWS = [
  {
+  "version": "0.3.16",
+  "en": [
+   "**TikTok downloads work again with your account.** Videos that need login (for example, age-restricted ones) failed with \"HTTP Error 403: Forbidden\" even after logging in. The cause was a single anti-bot cookie from TikTok that only works in the login window's browser; sent by the downloader, TikTok blocked everything. The app now sends your TikTok session without that cookie, and these videos download normally. The login you already saved keeps working."
+  ],
+  "pt": [
+   "**TikTok voltou a baixar com a sua conta.** Vídeos que pedem login (por exemplo, os restritos por idade) davam \"HTTP Error 403: Forbidden\" mesmo depois de entrar na conta. A causa era um único cookie anti-robô do TikTok que só vale no navegador da janela de login; enviado pelo baixador, o TikTok bloqueava tudo. Agora o app manda a sua sessão do TikTok sem esse cookie, e esses vídeos baixam normalmente. O login que você já fez continua valendo."
+  ],
+  "hl": {
+   "en": {
+    "title": "TikTok downloads work again with your account",
+    "text": "Videos that need login (age-restricted) failed with \"403\". Fixed: log in once in the Download options and they download normally.",
+    "action": ""
+   },
+   "pt": {
+    "title": "TikTok voltou a baixar com a sua conta",
+    "text": "Vídeos que pedem login (restritos por idade) davam erro \"403\". Corrigido: entre na conta uma vez nas opções do Baixar e eles baixam normalmente.",
+    "action": ""
+   }
+  },
+  "app": {
+   "en": [
+    "Your saved TikTok login keeps working, no need to log in again."
+   ],
+   "pt": [
+    "O login do TikTok que você já fez continua valendo, sem entrar de novo."
+   ]
+  }
+ },
+ {
   "version": "0.3.15",
   "en": [
    "**X videos download normally again (browser extension 1.4.1).** X changed how its pages are built and the button could no longer find the post of the video: on the timeline it sent `x.com/home` (and the app opened the \"pick videos\" window, minimized), and in a conversation it sent the main post even for a video in a reply. Now it finds the post of the video it is on, never sends the timeline, and X videos download normally again, on the timeline, in conversations and in replies. Installed extensions update by themselves.",
@@ -163,25 +192,6 @@ window.MEC_NEWS = [
   ],
   "pt": [
    "**Modelo do nome por grupo** na Lista de links: cada grupo tem o próprio campo \"Modelo\" (por exemplo `{titulo}_{data}` para Memes e `{usuario}_{titulo}_{id}` para Motion). Vazio, usa o modelo das Opções. O botão `{ }` mostra as etiquetas, inclusive `{grupo}`, e o X volta para o modelo das Opções."
-  ]
- },
- {
-  "version": "0.3.8",
-  "en": [
-   "**Advanced link list** in Download:",
-   "**Groups** in tabs (for example Memes and Motion), each with its own folder, subfolder, prefix/suffix (`{group}` becomes the group name) and download options. Groups are kept until you click the X on the tab. \"Download this group\" or \"Download all\".",
-   "**Rename like in File Pilot**: select one or several videos (checkbox, click, Ctrl/Shift+click) and press F2 or double-click the name. Each name gets its own cursor, and typing, arrows, Ctrl+arrows (words), Shift (select), Home/End, delete, paste and Ctrl+Z apply to all of them at once.",
-   "Copy the link of one video or of all selected ones, a subfolder only for the selected ones, and X removes every selected video (Ctrl+Shift+Z brings them back).",
-   "**Duplicate warning**: the same video pasted twice (even as twitter.com and x.com, or with `?s=20`) is marked, with \"Remove duplicates\".",
-   "**File name model** (Download → Options): `{user}_{title}_{id}` by default, with `{site}`, `{date}` and `{quality}`. It applies to every download, including Quick download. An empty tag disappears along with its separator."
-  ],
-  "pt": [
-   "**Lista de links avançada** no Baixar:",
-   "**Grupos** em abas (por exemplo Memes e Motion), cada um com pasta, subpasta, prefixo/sufixo (`{grupo}` vira o nome do grupo) e as opções de baixar. Os grupos ficam guardados até você clicar no X da aba. \"Baixar este grupo\" ou \"Baixar todos\".",
-   "**Renomear como no File Pilot**: selecione um ou vários vídeos (caixinha, clique, Ctrl/Shift+clique) e aperte F2 ou dê clique duplo no nome. Cada nome ganha a sua agulha, e digitar, setas, Ctrl+setas (palavras), Shift (selecionar), Home/End, apagar, colar e Ctrl+Z valem para todos ao mesmo tempo.",
-   "Copiar o link de um vídeo ou de todos os selecionados, subpasta só para os selecionados, e o X tira todos os selecionados (Ctrl+Shift+Z traz de volta).",
-   "**Aviso de repetidos**: o mesmo vídeo colado duas vezes (mesmo como twitter.com e x.com, ou com `?s=20`) fica marcado, com \"Remover repetidos\".",
-   "**Modelo do nome do arquivo** (Baixar → Opções): `{usuario}_{titulo}_{id}` por padrão, com `{site}`, `{data}` e `{qualidade}`. Vale em todo download, inclusive o Baixar rápido. Etiqueta vazia some junto com o separador."
   ]
  }
 ];
